@@ -1,0 +1,27 @@
+{
+  "network": "GenLayer Studionet",
+  "chain_id": 61999,
+  "rpc": "https://studio.genlayer.com/api",
+  "deployer_test_wallet": "0x39e2AF977192389fCAD5369db3E7c70B93f1C5E6",
+  "deploy_tx": "0xa63a894b5761179984bbf3c1ece3e4fbaabc84e9c7de2a600205af058018ca59",
+  "contract_address": "0x0BA9a7764CA483B3F592119B91FE7CB1afBDA838",
+  "deploy_status": "FINISHED_WITH_RETURN",
+  "tests": {
+    "add_event": {
+      "tx": "0x5cae943d68e4a68f4abd64d591f4b73367602006180531dabff5f79043ea8321",
+      "status": "FINISHED_WITH_RETURN",
+      "result": "MAJORITY_AGREE"
+    },
+    "create_order": {
+      "tx": "0x371516d4a7063ace16533f56914a66fb65593219385234b0bdde996009da15a8",
+      "status": "FINISHED_WITH_RETURN",
+      "result": "MAJORITY_AGREE"
+    },
+    "check_event": {
+      "tx": "0x7651524fbbf836397bb91408eadb30df2f328e32666b43a3d9c3467a7e6d2439",
+      "status": "FINISHED_WITH_RETURN",
+      "result": "MAJORITY_AGREE"
+    }
+  },
+  "tested_at_unix": 1797241526
+}
