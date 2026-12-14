@@ -35,12 +35,12 @@ Static demo web app (GitHub Pages / Vercel ready):
 - Odds/outcome trigger simulation
 - Mock swap execution
 - GenLayer role explanation
-- Intelligent Contract source `contracts/event_swap.py`: owner adds events (type/title/source), users create preset trigger orders, `check_event` reads the source via `gl.nondet.web.render` + `gl.nondet.exec_prompt`, validators agree via `gl.eq_principle.prompt_comparative`, triggered orders exposed via `get_executable_orders()`. Honest status: contract written, **not deployed yet**, no funds, no real swaps.
+- Intelligent Contract source `contracts/event_swap.py`: owner adds events (type/title/source), users create preset trigger orders, `check_event` reads the source via `gl.nondet.web.render` + `gl.nondet.exec_prompt`, validators agree via `gl.eq_principle.prompt_comparative`, triggered orders exposed via `get_executable_orders()`. Honest status: contract **deployed and tested on GenLayer Studionet** (chain 61999) at `0x0BA9a7764CA483B3F592119B91FE7CB1afBDA838`, deploy tx `0xa63a894b5761179984bbf3c1ece3e4fbaabc84e9c7de2a600205af058018ca59`; `add_event`/`create_order`/`check_event` verified live, order correctly stayed waiting without proof. No funds, no real swaps, frontend not yet wired to contract.
 
 No real money or wallet in MVP.
 
 ## Roadmap
-Deploy/test Intelligent Contract on GenLayer testnet, Polymarket feed, wallet-signed orders, DEX/aggregator execution, daily news catalogue, risk controls and audits.
+Connect frontend to deployed Studionet contract, Polymarket feed, wallet-signed orders, DEX/aggregator execution, daily news catalogue, risk controls and audits.
 
 ## Links to add before submitting
 - Demo URL: https://umarkhamis44.github.io/eventswap/
