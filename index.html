@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EventSwap — Event-Triggered DEX Orders</title>
+<meta name="description" content="Sign once. If the event happens, your swap happens.">
+<style>
+:root{
+  --bg:#05070d;--bg2:#090d18;--panel:rgba(255,255,255,.045);--panel2:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.14);
+  --text:#f4f6fb;--muted:#9aa6bd;--faint:#6b7891;
+  --green:#34e39a;--green2:#16c784;--blue:#5b8cff;--violet:#9b7bff;--amber:#ffb84d;
+  --radius:20px;--shadow:0 24px 60px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;line-height:1.55;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 520px at 15% -10%,rgba(52,227,154,.16),transparent 60%),
+   radial-gradient(900px 560px at 90% -5%,rgba(91,140,255,.18),transparent 60%),
+   radial-gradient(700px 500px at 50% 115%,rgba(155,123,255,.12),transparent 60%),
+   linear-gradient(180deg,#070a13,#05070d 45%,#04060b)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:56px 56px;mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 30%,transparent 75%)}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+/* nav */
+nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.logo{display:flex;align-items:center;gap:11px;font-weight:800;font-size:19px;letter-spacing:-.02em}
+.logo-mark{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--green),#1e9e6a);color:#032012;font-weight:900;font-size:17px;
+  box-shadow:0 8px 24px rgba(52,227,154,.35)}
+.nav-links{display:flex;gap:28px;color:var(--muted);font-size:14.5px;font-weight:550}
+.nav-links a{text-decoration:none}.nav-links a:hover{color:var(--text)}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border:1px solid var(--line2);
+  border-radius:999px;background:var(--panel);font-size:13px;font-weight:600;color:var(--muted)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(52,227,154,.15)}
+@media(max-width:760px){.nav-links{display:none}}
+/* hero */
+.hero{text-align:center;padding:64px 0 52px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+  border:1px solid rgba(52,227,154,.35);background:rgba(52,227,154,.08);color:var(--green);
+  font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+h1{font-size:clamp(42px,7vw,76px);line-height:1.04;letter-spacing:-.035em;margin:26px auto 20px;max-width:900px;font-weight:850}
+h1 .grad{background:linear-gradient(92deg,var(--green) 0%,#7ee8c7 40%,var(--blue) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{max-width:720px;margin:0 auto;color:var(--muted);font-size:clamp(16.5px,2.2vw,19.5px);line-height:1.65}
+.hero-cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+@media(max-width:760px){.hero{padding:40px 0 36px}}
+/* buttons + forms */
+button{font:inherit;font-weight:750;border:0;border-radius:13px;padding:13px 20px;cursor:pointer;
+  background:linear-gradient(135deg,var(--green),var(--green2));color:#032012;
+  box-shadow:0 10px 28px rgba(52,227,154,.28);transition:transform .15s,box-shadow .15s,filter .15s}
+button:hover{transform:translateY(-1px);filter:brightness(1.05)}
+button:active{transform:translateY(0)}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line2);box-shadow:none}
+button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line2);box-shadow:none}
+label{display:block;margin:18px 0 7px;font-size:13px;font-weight:700;letter-spacing:.03em;color:var(--muted);text-transform:uppercase}
+label:first-of-type{margin-top:4px}
+input,select{width:100%;font:inherit;font-size:15.5px;padding:13px 14px;border-radius:13px;
+  border:1px solid var(--line2);background:rgba(0,0,0,.32);color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{border-color:rgba(52,227,154,.65);box-shadow:0 0 0 4px rgba(52,227,154,.13)}
+select option{background:#0d1322;color:var(--text)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:6px;padding:0;border:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--green),var(--blue));cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;
+  background:#fff;border:5px solid var(--green2);box-shadow:0 4px 16px rgba(0,0,0,.5);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:5px solid var(--green2);cursor:pointer}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.row2{grid-template-columns:1fr}}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.btn-row button{flex:1;min-width:150px}
+/* layout + cards */
+main{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;padding:14px 0 30px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+.card h2{margin:0 0 8px;font-size:22px;letter-spacing:-.02em}
+.card .hint{color:var(--muted);font-size:14.5px;margin:0 0 6px}
+.step-tag{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--green);background:rgba(52,227,154,.1);border:1px solid rgba(52,227,154,.3);
+  padding:4px 10px;border-radius:999px;margin-bottom:14px}
+.full{grid-column:1/-1}
+small{color:var(--muted);line-height:1.6}
+code{background:rgba(255,255,255,.07);border:1px solid var(--line);padding:2px 8px;border-radius:7px;font-size:13px;color:#cfe3ff}
+.odds-head{display:flex;justify-content:space-between;align-items:baseline}
+.odds-num{font-size:34px;font-weight:850;letter-spacing:-.03em;color:var(--green)}
+.result{margin-top:20px;padding:15px 17px;border-radius:14px;border:1px dashed var(--line2);
+  background:rgba(0,0,0,.25);color:var(--muted);font-size:15px;min-height:54px}
+.result:empty{display:none}
+/* catalog + orders */
+.catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:18px}
+.cat{border:1px solid var(--line);border-radius:16px;padding:18px;background:rgba(0,0,0,.26);
+  transition:border-color .15s,transform .15s}
+.cat:hover{border-color:rgba(52,227,154,.45);transform:translateY(-2px)}
+.cat b{font-size:15.5px;letter-spacing:-.01em}
+.cat .events{color:var(--muted);font-size:13.5px;margin:8px 0;line-height:1.6}
+.cat .conds{color:var(--faint);font-size:12.5px;line-height:1.6}
+.cat .conds::before{content:"Conditions · ";font-weight:700;color:var(--green);text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+.order{display:flex;gap:16px;align-items:flex-start;border:1px solid var(--line);border-radius:16px;
+  padding:18px;margin-top:14px;background:rgba(0,0,0,.26)}
+.order .main-line{font-size:16.5px;font-weight:750;letter-spacing:-.01em}
+.order .meta{color:var(--muted);font-size:14px;margin-top:4px;line-height:1.6}
+.badge{flex:none;display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;
+  font-size:12.5px;font-weight:800;letter-spacing:.03em;background:rgba(255,184,77,.13);
+  color:var(--amber);border:1px solid rgba(255,184,77,.35)}
+.badge.done{background:rgba(91,140,255,.14);color:#9db9ff;border-color:rgba(91,140,255,.4)}
+.badge.new{background:rgba(52,227,154,.12);color:var(--green);border-color:rgba(52,227,154,.4)}
+.empty{color:var(--faint);text-align:center;padding:26px 10px;border:1px dashed var(--line2);border-radius:16px;margin-top:16px}
+/* how / footer */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+.flow div{border:1px solid var(--line);border-radius:16px;padding:18px;background:rgba(0,0,0,.26)}
+.flow .n{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:850;font-size:14px;
+  background:linear-gradient(135deg,var(--green),var(--green2));color:#032012;margin-bottom:12px}
+.flow b{display:block;margin-bottom:5px}
+.flow p{margin:0;color:var(--muted);font-size:14px}
+@media(max-width:900px){.flow{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:540px){.flow{grid-template-columns:1fr}.card{padding:22px}}
+footer{padding:36px 0 48px;text-align:center;color:var(--faint);font-size:14px}
+</style></head><body>
+<div class="wrap">
+<nav>
+  <div class="logo"><span class="logo-mark">⇄</span>EventSwap</div>
+  <div class="nav-links"><a href="#create">Create order</a><a href="#simulate">Simulate</a><a href="#catalog">Event catalog</a><a href="#orders">My orders</a></div>
+  <span class="pill"><span class="dot"></span>Demo · GenLayer</span>
+</nav>
+
+<header class="hero">
+  <span class="eyebrow">Event-triggered DEX orders</span>
+  <h1>Sign once.<br>If the event happens, <span class="grad">your swap happens.</span></h1>
+  <p class="lede">Don't hold blindly through uncertain news. Pick a preset event — prediction-market odds, an election, a rate decision, a hack, a date — sign one order, and let a GenLayer Intelligent Contract watch the real world for you.</p>
+  <div class="hero-cta">
+    <button onclick="document.getElementById('create').scrollIntoView({behavior:'smooth'})">Create a trigger order</button>
+    <button class="ghost" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Browse events</button>
+  </div>
+</header>
+
+<main>
+<section class="card" id="create">
+  <span class="step-tag">Step 1 · Sign</span>
+  <h2>Create trigger order</h2>
+  <p class="hint">Choose from owner-curated events and preset conditions — you never write the event yourself.</p>
+  <div class="row2">
+    <div><label>Token you hold</label><select id="token"><option>ETH</option><option>GEN</option><option>BTC</option><option>SOL</option><option>USDC</option></select></div>
+    <div><label>Amount</label><input id="amount" type="number" value="1" min="0" step="any"></div>
+  </div>
+  <label>1 · Event type (preset)</label><select id="type" onchange="fillEvents()"></select>
+  <label>2 · Event (owner-curated catalog)</label><select id="event" onchange="fillConditions()"></select>
+  <label>3 · Condition (preset)</label><select id="condition"></select>
+  <div class="row2">
+    <div><label>Action if triggered</label><select id="action"><option>Swap to USDC</option><option>Sell token</option><option>Swap to ETH</option><option>Short signal / hedge</option></select></div>
+    <div><label>Expiry</label><input id="expiry" type="date"></div>
+  </div>
+  <div class="btn-row"><button onclick="createOrder()">Sign &amp; create order (demo)</button></div>
+  <p><small>Demo only: no wallet, no real money. In production a GenLayer Intelligent Contract verifies the event before any swap can execute.</small></p>
+</section>
+
+<section class="card" id="simulate">
+  <span class="step-tag">Step 2 · Watch</span>
+  <h2>Simulate trigger</h2>
+  <p class="hint">Move the odds or pick an outcome, then check which waiting orders fire.</p>
+  <div class="odds-head"><label style="margin-bottom:0">Polymarket odds now</label><span class="odds-num" id="oddsVal">42%</span></div>
+  <input id="odds" type="range" min="0" max="100" value="42" oninput="oddsVal.textContent=this.value+'%'">
+  <label>Simulated outcome</label><select id="outcome">
+    <option value="none">Nothing happened yet</option>
+    <option value="happened">Event happened / confirmed</option>
+    <option value="rate_cut">Rate cut announced</option>
+    <option value="rate_hike">Rate hike announced</option>
+    <option value="approved">Approved</option>
+    <option value="rejected">Rejected</option>
+    <option value="price_drop_news">Price drops on bad news</option>
+    <option value="date_reached">Holding date reached</option>
+  </select>
+  <div class="btn-row">
+    <button onclick="simulate()">Check triggers</button>
+    <button class="secondary" onclick="clearOrders()">Clear demo orders</button>
+  </div>
+  <p class="result" id="result">Mock swap executes automatically when a condition matches.</p>
+</section>
+
+<section class="card">
+  <span class="step-tag">Owner</span>
+  <h2>Add news event</h2>
+  <p class="hint">The platform owner adds daily news events to the catalog. Users then sign against them. Admin only in production.</p>
+  <label>Event type</label><select id="adminType"></select>
+  <label>New event title (owner)</label><input id="adminTitle" placeholder="e.g. Fed meeting this week — rate decision">
+  <div class="btn-row"><button onclick="addEvent()">Add event to catalog</button></div>
+  <p class="result" id="adminResult">New events appear instantly in the catalog dropdown above.</p>
+</section>
+
+<section class="card">
+  <span class="step-tag">Why GenLayer?</span>
+  <h2>Contracts that can judge news</h2>
+  <p class="hint">A normal DEX can check price, but it cannot judge real-world news. A GenLayer Intelligent Contract can read prediction-market odds and news sources, validators can agree whether the event truly happened, and only then the order becomes executable for swap, sell, or hedge.</p>
+  <p><code>User signs preset order → contract watches event → validators verify → DEX executes</code></p>
+</section>
+
+<section class="card full" id="catalog">
+  <span class="step-tag">Catalog</span>
+  <h2>Event catalog</h2>
+  <p class="hint">Ten preset event types, curated by the owner and updated as world news arrives.</p>
+  <div class="catalog-grid" id="catalogGrid"></div>
+</section>
+
+<section class="card full" id="orders">
+  <span class="step-tag">Portfolio</span>
+  <h2>My trigger orders</h2>
+  <div id="ordersList"></div>
+</section>
+
+<section class="card full">
+  <span class="step-tag">How it works</span>
+  <h2>From signature to swap</h2>
+  <div class="flow">
+    <div><span class="n">1</span><b>Owner curates</b><p>Daily news events are added to the catalog with preset conditions.</p></div>
+    <div><span class="n">2</span><b>You sign once</b><p>Pick token, event, condition, and action. One signature, no babysitting.</p></div>
+    <div><span class="n">3</span><b>Validators verify</b><p>The Intelligent Contract checks odds and news; validators agree it happened.</p></div>
+    <div><span class="n">4</span><b>DEX executes</b><p>Your swap, sell, or hedge fires automatically — even while you sleep.</p></div>
+  </div>
+</section>
+</main>
+<footer>EventSwap MVP demo · Built for GenLayer Builder · No real funds, mock execution only</footer>
+</div>
+<script>
+// Owner-curated preset catalog. Users never write event/condition free text.
+const CATALOG_KEY='eventswap_catalog_v2', ORDERS_KEY='eventswap_orders_v2';
+const DEFAULT_CATALOG=[
+ {type:'Polymarket odds',events:['US president may lose election','Fed rate cut this year','Bitcoin ETF inflow record week'],
+  conditions:[['Odds >= 50%','odds:50'],['Odds >= 70%','odds:70'],['Odds >= 90%','odds:90'],['Odds <= 30%','odds_low:30']]},
+ {type:'Election result',events:['US presidential election result','Major country election result','Referendum result'],
+  conditions:[['Event happens / result confirmed','happened'],['Candidate loses','happened'],['Candidate wins','happened']]},
+ {type:'Fed / SEC rate decision',events:['Fed interest rate decision','SEC crypto decision','Central bank rate decision'],
+  conditions:[['Rate cut announced','rate_cut'],['Rate hike announced','rate_hike'],['Decision confirmed','happened']]},
+ {type:'ETF approval',events:['Spot crypto ETF decision','Altcoin ETF decision','ETF listing decision'],
+  conditions:[['Approved','approved'],['Rejected','rejected'],['Decision confirmed','happened']]},
+ {type:'Token listing',events:['Major exchange listing','Coinbase listing','Binance listing'],
+  conditions:[['Listing confirmed','happened'],['Listing approved','approved']]},
+ {type:'Hack / security',events:['Major exchange hack','Bridge hack','Protocol exploit'],
+  conditions:[['Hack confirmed','happened'],['Price drops on bad news','price_drop_news']]},
+ {type:'War / geopolitics',events:['War escalation','Ceasefire announced','Sanctions announced'],
+  conditions:[['Event happens / confirmed','happened'],['Price drops on bad news','price_drop_news']]},
+ {type:'Earnings',events:['Big tech earnings','Crypto company earnings','Bank earnings'],
+  conditions:[['Earnings beat / good news','happened'],['Earnings miss / bad news','price_drop_news']]},
+ {type:'Price + news',events:['Token drops after bad headline','Market crash on macro news','Token pumps after good headline'],
+  conditions:[['Price drops on bad news','price_drop_news'],['Event happens / confirmed','happened'],['Odds >= 70%','odds:70']]},
+ {type:'Time holding period',events:['Sell after holding 6 months','Sell after holding 1 year','Sell after holding 2 years'],
+  conditions:[['Date reached','date_reached'],['Expiry date reached','date_reached']]}
+];
+let catalog=JSON.parse(localStorage.getItem(CATALOG_KEY)||'null')||JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+let orders=JSON.parse(localStorage.getItem(ORDERS_KEY)||'[]');
+if(!orders.length){orders=[{token:'ETH',amount:1,type:'Polymarket odds',event:'US president may lose election',condition:'Odds >= 70%',condKey:'odds:70',action:'Swap to USDC',expiry:'',status:'Waiting'}];}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem(CATALOG_KEY,JSON.stringify(catalog));localStorage.setItem(ORDERS_KEY,JSON.stringify(orders));render()}
+function fillTypes(){$('type').innerHTML=catalog.map((c,i)=>`<option value="${i}">${esc(c.type)}</option>`).join('');
+ $('adminType').innerHTML=catalog.map((c,i)=>`<option value="${i}">${esc(c.type)}</option>`).join('');fillEvents()}
+function fillEvents(){let c=catalog[$('type').value];$('event').innerHTML=c.events.map(e=>`<option>${esc(e)}</option>`).join('');fillConditions()}
+function fillConditions(){let c=catalog[$('type').value];
+ $('condition').innerHTML=c.conditions.map(([label,key])=>`<option value="${key}">${esc(label)}</option>`).join('')}
+function createOrder(){let c=catalog[$('type').value];
+ orders.unshift({token:$('token').value,amount:$('amount').value,type:c.type,event:$('event').value,
+ condition:$('condition').selectedOptions[0].textContent,condKey:$('condition').value,
+ action:$('action').value,expiry:$('expiry').value,status:'Waiting'});save();
+ $('result').textContent='Order signed in demo and saved. Now simulate a trigger to see it execute.'}
+function addEvent(){let title=$('adminTitle').value.trim();if(!title){$('adminResult').textContent='Write event title first (owner).';return}
+ let i=$('adminType').value;catalog[i].events.unshift(title);$('adminTitle').value='';save();fillTypes();$('type').value=i;fillEvents();
+ $('adminResult').innerHTML=`<span class="badge new">Added</span> &ldquo;${esc(title)}&rdquo; is now in the ${esc(catalog[i].type)} catalog.`}
+function render(){
+ $('ordersList').innerHTML=orders.length?orders.map(o=>`<div class="order"><span class="badge ${o.status==='Executed'?'done':''}">${esc(o.status)}</span><div><div class="main-line">${esc(o.amount)} ${esc(o.token)} &rarr; ${esc(o.action)}</div><div class="meta">${esc(o.type)} &middot; ${esc(o.event)}<br>Condition: ${esc(o.condition)}${o.expiry?' &middot; Expiry: '+esc(o.expiry):''}</div></div></div>`).join(''):'<div class="empty">No orders yet. Create your first trigger order above.</div>';
+ $('catalogGrid').innerHTML=catalog.map(c=>`<div class="cat"><b>${esc(c.type)}</b><div class="events">${c.events.map(esc).join(' &middot; ')}</div><div class="conds">${c.conditions.map(x=>esc(x[0])).join(' &middot; ')}</div></div>`).join('')}
+function simulate(){let oddsNow=+$('odds').value,out=$('outcome').value,hit=0;
+ orders.forEach(o=>{if(o.status==='Executed')return;let k=o.condKey||'';
+  let ok=(k.startsWith('odds:')&&oddsNow>=+k.split(':')[1])||(k.startsWith('odds_low:')&&oddsNow<=+k.split(':')[1])
+   ||k===out||(k==='date_reached'&&(out==='date_reached'||(o.expiry&&new Date(o.expiry)<=new Date())));
+  if(ok){hit++;o.status='Executed'}});
+ save();$('result').textContent=hit?`✅ ${hit} order(s) triggered. Mock swap executed.`:'No trigger yet. Order still waiting.'}
+function clearOrders(){orders=[];save();$('result').textContent='Demo orders cleared.'}
+fillTypes();save();
+</script></body></html>
