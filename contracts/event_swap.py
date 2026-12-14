@@ -1,23 +1,11 @@
-# v0.1.0
-# { "Depends": "py-genlayer:test" }
+# { "Depends": "py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6" }
 
-"""
-EventSwap Intelligent Contract (MVP, NOT deployed).
-
-Owner-curated real-world events + user trigger orders.
-A normal DEX can only watch price/time. This contract watches the real
-world: check_event() renders the event's source page (prediction market,
-news, official announcement) inside a non-deterministic block, asks an
-LLM whether each waiting order's preset condition is now true, and
-validators must agree under the Equivalence Principle before any order
-is marked triggered / executable.
-
-Honest status: written for GenLayer Builder submission and local review.
-Not deployed, not audited, holds no funds, executes no swaps itself.
-A production version needs a DEX/aggregator executor that consumes
-get_executable_orders(), wallet-signed orders, and security review.
-"""
-
+# EventSwap Intelligent Contract v0.1.0
+# Owner-curated real-world events + user trigger orders. check_event()
+# renders the event source, an LLM judges preset conditions, validators
+# must agree before orders become triggered/executable.
+# Holds no funds, executes no swaps itself; a DEX executor consumes
+# get_executable_orders(). Not audited.
 import json
 import typing
 from dataclasses import dataclass
