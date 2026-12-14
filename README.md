@@ -35,15 +35,18 @@ Static web app, no backend:
 Open `index.html` locally, or host free on GitHub Pages / Vercel / Netlify. No domain required for MVP; a custom domain can be added later.
 
 ## Intelligent Contract
-`contracts/event_swap.py` — GenLayer Intelligent Contract (written, **not deployed**):
+`contracts/event_swap.py` — GenLayer Intelligent Contract, **deployed on GenLayer Studionet** (chain 61999):
+- Contract: `0x0BA9a7764CA483B3F592119B91FE7CB1afBDA838`
+- Deploy tx: `0xa63a894b5761179984bbf3c1ece3e4fbaabc84e9c7de2a600205af058018ca59`
+- Tested live 2026-12-14: `add_event`, `create_order`, `check_event` all FINISHED_WITH_RETURN / MAJORITY_AGREE; order correctly stayed `waiting` (no proof odds >= 70% on source). See `deploy_result.json`. Deployer was a fresh throwaway test wallet funded by Studio faucet (test GEN only); redeploy with `scripts/deploy_testnet.py`.
 - Owner `add_event(type, title, source)` adds daily news events with a source URL
 - User `create_order(token, amount, event_id, condition, action, expiry)` signs a preset trigger order
 - `check_event(event_id)` renders the source page (`gl.nondet.web.render`), an LLM judges preset conditions (`gl.nondet.exec_prompt`), validators must agree on the same triggered order set (`gl.eq_principle.prompt_comparative`) before orders become `triggered`
 - `get_executable_orders()` lists triggered orders for a future DEX executor
-- Holds no funds and executes no swaps itself; deployment, wallet signing, DEX execution and audit are next steps
+- Holds no funds and executes no swaps itself; wallet signing, DEX execution and audit are next steps
 
 ## Roadmap
-1. Deploy/test Intelligent Contract on GenLayer testnet
+1. ~~Deploy/test Intelligent Contract on GenLayer testnet~~ done on Studionet (above); connect frontend to contract
 2. Polymarket odds feed integration
 3. Wallet signing (EIP-712 style orders)
 4. DEX swap execution / aggregator routing
